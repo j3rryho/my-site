@@ -5,20 +5,15 @@ import { getCollection } from 'astro:content';
 const reviews = await getCollection('reviews');
 reviews.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
-<BaseLayout title="Reviews">
+<BaseLayout title="Reviews" description="Jerry Ho 寫的 app、書籍、音樂與器材心得。">
   <h1 class="text-2xl font-bold mb-8">Reviews</h1>
-  {reviews.length === 0 && (
-    <p class="text-gray-400">No reviews yet.</p>
-  )}
   <ul class="space-y-4">
     {reviews.map((r) => (
-      <li>
-        <a href={`/reviews/${r.id}`} class="flex justify-between items-start hover:underline">
-          <span>{r.data.title}</span>
-          <span class="text-xs text-gray-400 ml-4 shrink-0">
-            [{r.data.lang.toUpperCase()}] {r.data.category}
-          </span>
-        </a>
+      <li class="flex justify-between items-start">
+        <a href={`/reviews/${r.id}/`}>{r.data.title}</a>
+        <span class="muted text-xs ml-4 shrink-0">
+          [{r.data.lang.toUpperCase()}] {r.data.category}
+        </span>
       </li>
     ))}
   </ul>

@@ -1,0 +1,19 @@
+---
+import { projects } from '../data/projects';
+
+interface Props {
+  /** 卡片標題的層級，依所在頁面的標題結構決定 */
+  heading?: 'h2' | 'h3';
+}
+const { heading: Heading = 'h2' } = Astro.props;
+---
+<ul class="space-y-4">
+  {projects.map((p) => (
+    <li class="rounded-lg border border-zinc-200 p-5 dark:border-zinc-700">
+      <Heading class="font-semibold"><a href={`/projects/${p.slug}/`}>{p.name}</a></Heading>
+      <p class="muted mt-1 text-sm">{p.meta}</p>
+      <p class="mt-3 leading-relaxed">{p.summary}</p>
+      <p class="muted mt-3 text-xs">{p.tags.join(' · ')}</p>
+    </li>
+  ))}
+</ul>

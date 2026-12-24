@@ -1,10 +1,25 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="About">
-  <h1 class="text-2xl font-bold mb-6">About</h1>
-  <p class="text-gray-600 leading-relaxed">
-    Hi, I'm Jerry. Based in New Taipei City, Taiwan.
-    I write about apps, books, music, running, and whatever I'm thinking about.
-  </p>
+<BaseLayout title="About" description="Jerry Ho 的背景與技能：圖書資訊學、學術資料庫技術支援、AI 應用開發。">
+  <article class="page">
+    <h1 class="text-2xl font-bold mb-6">About</h1>
+    <p>
+      我是 Jerry，住在新北市。大學讀淡江大學資訊與圖書館學系，之後就讀政治大學圖書資訊學研究所（肄業），學的是資訊組織、知識管理與資訊檢索。
+    </p>
+    <p>
+      2018 到 2021 年在華藝數位做學術資料庫的技術支援與客戶服務，工作內容是重現問題、追根因、和 RD 與 PM 一起追到結案，也做使用者教育訓練。2026 年參加緯育 TibaMe 的商務 AI 應用開發人才養成班，把資料整理與檢索的做法接到 RAG、Agent 與資料處理上。
+    </p>
+
+    <h2>技能</h2>
+    <ul>
+      <li><strong>AI 應用</strong>：LangGraph、LangChain、Tool Use、RAG（pgvector）、MCP、Azure OpenAI、Claude API</li>
+      <li><strong>資料與系統分析</strong>：Python、PostgreSQL、SQLModel／SQLAlchemy、Alembic、資料比對與驗證、ADR 與規格文件</li>
+      <li><strong>測試與協作</strong>：pytest、unittest、Playwright、Git／GitHub PR、Docker Compose、問題重現與根因分析</li>
+      <li><strong>語言</strong>：中文、英文（TOEIC 880）、台語</li>
+    </ul>
+
+    <h2>跑步</h2>
+    <p>工作之外固定練長跑、跑馬拉松。個人專題 <a href="/projects/coach-log/">Coach Log</a> 做的就是跑步訓練紀錄。</p>
+  </article>
 </BaseLayout>

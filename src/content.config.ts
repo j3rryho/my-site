@@ -13,14 +13,4 @@ const reviews = defineCollection({
   }),
 });
 
-const writing = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/writing' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    lang: z.enum(['zh', 'en']),
-    tags: z.array(z.string()).optional(),
-  }),
-});
-
-export const collections = { reviews, writing };
+export const collections = { reviews };
