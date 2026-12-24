@@ -1,35 +1,61 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@variant dark (&:where(.dark, .dark *));
-/* 讓 dark mode 下的內容可讀 */
-main :where(p, li, span, blockquote, small) {
-  color: rgb(24 24 27); /* zinc-900 */
+/* 深色模式由 <html class="dark"> 控制（見 ThemeToggle） */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  :root.dark {
+    color-scheme: dark;
+  }
+  main a {
+    color: var(--color-blue-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dark main a {
+    color: var(--color-blue-300);
+  }
+  main code {
+    background: var(--color-zinc-100);
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .dark main code {
+    background: var(--color-zinc-800);
+  }
 }
 
-.dark main :where(p, li, span, blockquote, small) {
-  color: rgb(244 244 245); /* zinc-100 */
-}
-
-main a {
-  color: rgb(37 99 235); /* blue-600 */
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.dark main a {
-  color: rgb(147 197 253); /* blue-300 */
-}
-
-/* 程式碼區塊也一起調整 */
-main code {
-  background: rgb(244 244 245);
-  color: rgb(24 24 27);
-  padding: 0.1rem 0.35rem;
-  border-radius: 0.25rem;
-}
-
-.dark main code {
-  background: rgb(39 39 42); /* zinc-800 */
-  color: rgb(228 228 231);  /* zinc-200 */
+@layer components {
+  /* 作品內頁的段落與清單 */
+  .page h2 {
+    @apply mt-12 mb-4 text-lg font-bold;
+  }
+  .page h3 {
+    @apply mt-6 mb-2 font-semibold;
+  }
+  .page p {
+    @apply my-3 leading-relaxed;
+  }
+  .page ul {
+    @apply my-3 list-disc space-y-2 pl-5 leading-relaxed;
+  }
+  .page .table-wrap {
+    @apply my-4 overflow-x-auto;
+  }
+  .page table {
+    @apply w-full border-collapse text-sm;
+  }
+  .page th,
+  .page td {
+    @apply border-b border-zinc-200 py-2 pr-4 text-left align-top dark:border-zinc-700;
+  }
+  .muted {
+    @apply text-zinc-600 dark:text-zinc-400;
+  }
 }

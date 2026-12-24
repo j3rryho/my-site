@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import home from '../../assets/projects/coach-log-home.png';
+import activity from '../../assets/projects/coach-log-activity.png';
+---
+<BaseLayout
+  title="Coach Log 跑步訓練紀錄"
+  description="個人專題：整合 Garmin 課表、跑步紀錄與 InBody 身體組成，AI 解說每一句都附依據並由建置程式核對。"
+  image={home.src}
+  type="article"
+>
+  <article class="page">
+    <h1 class="text-2xl font-bold mb-2">Coach Log</h1>
+    <p class="muted text-sm">個人專題（TibaMe GAE265）· 獨立開發 · 2026/10–11</p>
+
+    <h2>做什麼</h2>
+    <p>
+      把 Garmin Coach 課表、實際跑步紀錄與 InBody 身體組成放在同一個網站，流程是：課前看懂課表，課後對照實績，再看長期趨勢。另外可以同步 Garmin、推播 LINE 通知，並用 Claude API 寫課前解說與練後回顧。
+    </p>
+
+    <h2>架構</h2>
+    <ul>
+      <li><strong>擷取</strong>：透過 Garmin 與 InBody 的 MCP server 或同步程式取得資料，每份回應存成快照並記錄 sha256 與擷取參數。同步下來的回應會先刪掉經緯度。</li>
+      <li><strong>建置</strong>：<code>build.py</code>（只用 Python 標準函式庫）驗證快照與 AI 依據、計算配速與執行分數，輸出一份 <code>site.json</code>。</li>
+      <li><strong>網站</strong>：純 HTML／CSS／JavaScript，沒有框架，只讀 <code>site.json</code>。</li>
+      <li><strong>本機伺服器</strong>：提供同步、LINE 推播與 Claude API 解說的操作頁，只聽 <code>127.0.0.1</code>。</li>
+    </ul>
+
+    <h2>設計取捨</h2>
+    <h3>畫面上標出資料從哪裡來</h3>
+    <p>分成原始資料、程式計算、規則判斷、AI 推論、個人觀察五層，每一塊都有標籤，讀的人知道哪些是量到的、哪些是推論。</p>
+    <h3>AI 的每一句都要有依據</h3>
+    <p>
+      解說裡的每個說法至少引用一筆來源值；衍生數字用只允許四則運算等少數函式的解析器重算，不執行任意程式碼。對不上時建置會停下來並指出是哪一筆。這只能證明引用的數值正確，不能證明推論一定對，畫面上也這樣寫。
+    </p>
+    <h3>缺資料就說缺資料</h3>
+    <p>缺的值不當成 0，沒有擷取到課表不當成休息日，未知的活動類型不當成輕鬆跑。</p>
+    <h3>上雲之後又關掉</h3>
+    <p>
+      線上版部署在 Azure Container Apps，2026/10/15 到 11/23 共花費 NT$3,855，其中 NT$2,743 是 Azure Files 的寫入交易。原因是每 15 分鐘的同步都重讀全部快照，而 Azure Files 把開檔算成寫入交易，快照又不斷累積，每天的費用因此線性上升。查清楚後寫成檢討文件並關閉線上版，現在在本機執行。下次會一開始就設預算警示、只處理新資料、內容沒變就不存新快照。
+    </p>
+
+    <h2>測試</h2>
+    <p>138 個 <code>unittest</code>，涵蓋建置、依據核對與整合流程；其中需要真實資料的 1 個，在沒有資料的電腦上會略過。</p>
+
+    <h2>畫面</h2>
+    <p>以下是程式產生的示範資料，不是真實的訓練紀錄。</p>
+    <Screenshot
+      src={home}
+      alt="Coach Log 首頁示範資料：今天的 Tempo 課表、目標賽事、本週課表與每週摘要"
+      caption="首頁：今天的課表、本週安排與每週摘要（示範資料）"
+    />
+    <Screenshot
+      src={activity}
+      alt="Coach Log 活動頁示範資料：執行分數、AI 解說與每句依據、課表與實際對照"
+      caption="活動頁：程式計算的執行分數，以及附依據的 AI 解說（示範資料）"
+    />
+  </article>
+</BaseLayout>

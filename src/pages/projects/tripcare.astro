@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import flow from '../../assets/projects/tripcare-flow.png';
+import confirmDialog from '../../assets/projects/tripcare-confirm.png';
+import todosQa from '../../assets/projects/tripcare-todos-qa.png';
+import assistantSay from '../../assets/projects/tripcare-assistant-say.png';
+
+const repo = 'https://github.com/j3rryho/tripcare-travel-insurance-ai';
+const file = (path: string) => `${repo}/blob/main/${path}`;
+---
+<BaseLayout
+  title="TripCare 理賠事件釐清 Agent"
+  description="多人團隊專題 TripCare 中我負責的部分：用 LangGraph 做理賠事件釐清 Agent，流程與結論由程式決定，LLM 只負責聽懂和說清楚。"
+  image={todosQa.src}
+  type="article"
+>
+  <article class="page">
+    <h1 class="text-2xl font-bold mb-2">TripCare 旅遊保險助手</h1>
+    <p class="muted text-sm">多人團隊專題（TibaMe GAE265 第 3 組，6 人）· 2026/10–12</p>
+    <p><a href={repo}>GitHub：j3rryho/tripcare-travel-insurance-ai</a>（團隊 repo 的 fork，保留完整 commit 歷史）</p>
+
+    <h2>要解決的問題</h2>
+    <p>
+      旅客依行程挑旅遊保險時不容易比較，真的出事時又不知道能不能理賠、要準備哪些文件。TripCare 依旅行規劃推薦保險、依條款回答問題，出險後再協助釐清事件並列出理賠待辦。
+    </p>
+
+    <h2>我負責的部分</h2>
+    <p>
+      我負責「出事了：幫我處理理賠」的事件釐清 Agent：旅客用自然語言描述出事經過，系統一路問到能下結論，再產出理賠待辦。
+    </p>
+    <ul>
+      <li>LangGraph <code>StateGraph</code>：<code>gate</code>、<code>understand</code>、<code>ask</code>、<code>conclude</code>、<code>revise</code>、<code>answer</code> 六個節點，每一輪對話跑一次圖。</li>
+      <li>依條款判斷「可能適用」「不在保障範圍」「資訊不足」，並依結論產生理賠文件待辦。目前支援班機延誤、行李遺失與就醫三類事故，只對核對過條文的險種下判斷。</li>
+      <li>條款問答：<code>create_agent</code> 搭配唯讀的條文檢索工具。</li>
+      <li>「小助理幫你說」：把需要向櫃檯索取的文件翻成當地語言與英文，文件清單由程式決定，LLM 只翻譯。</li>
+      <li>用真模型量測穩定度與推理強度，寫成報告放在 <a href={`${repo}/tree/main/docs/reports`}>docs/reports</a>。</li>
+    </ul>
+    <p>
+      旅遊保險推薦、帳號與資料平台、理賠文件辨識與送件等其他部分是團隊成果，不算在我的部分；下面的畫面是團隊產品的介面。
+    </p>
+    <p>
+      我在團隊 repo 有 85 個 commit，開過 60 個 PR 與 60 個 issue。開發以 Claude Code 為主要工具。
+    </p>
+
+    <h2>流程</h2>
+    <Screenshot
+      src={flow}
+      alt="流程圖：旅客送出一句話後先守門，再依狀態走聽懂、追問、下結論、判斷更正或條款問答"
+      caption="Agent 的 LangGraph 流程。綠色是程式規則，橘色會呼叫 LLM"
+    />
+
+    <h2>關鍵設計決策</h2>
+    <h3>LLM 只聽懂，判斷與數字由程式算</h3>
+    <p>
+      LLM 只從旅客的話取出欄位片段；要問什麼、何時結束、日期與延誤時數的換算、條款結論都寫在 Python 規則裡，行為可以測試、重現。讓 LLM 直接判斷能不能理賠彈性比較高，但結論可能隨措辭改變，所以沒有採用（<a href={file('docs/adr/0024-incident-agent-v1-program-decides-conclusions.md')}>ADR-0024</a>）。
+    </p>
+    <h3>追問有上限，不知道就不猜</h3>
+    <p>
+      格式不符的回答丟掉重問，同一題最多問 3 次、整段最多 15 輪。還沒答到的記為「不知道」，結論就不會是「可能適用」。
+    </p>
+    <h3>只套用核對過條文的規則</h3>
+    <p>
+      不同公司的門檻與除外條件可能不同，套錯規則比不判斷更危險。逐條對照確認文字相同的險種才共用同一套規則，其他保障回「資訊不足」。
+    </p>
+    <h3>問答只依查到的原文</h3>
+    <p>
+      檢索範圍限縮到這次事故適用的章節與共同條款。整張保單一起查時，曾經查到別項保障的颱風除外條文而答錯。回答裡出現原文沒有的數字，就退回改列原文。
+    </p>
+    <h3>送進 LLM 之前先去識別化</h3>
+    <p>姓名、證號、電話等個資用程式規則遮蔽，不是請 LLM 遮蔽。</p>
+
+    <h2>量測結果</h2>
+    <h3>多輪劇本的穩定度</h3>
+    <p>用真模型走完整段對話，劇本預期的文件代碼都出現在適用的待辦裡才算成功。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模型</th><th>產生預期待辦</th><th>報告</th></tr></thead>
+        <tbody>
+          <tr><td>gpt-4.1-mini</td><td>120/120</td><td><a href={file('docs/reports/incident-stability-2026-11-17.md')} class="whitespace-nowrap">2026-11-17</a></td></tr>
+          <tr><td>gpt-6-luna</td><td>140/140（14 個劇本 × 10 次）</td><td><a href={file('docs/reports/incident-stability-2026-11-19-luna.md')} class="whitespace-nowrap">2026-11-19</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      140/140 只代表待辦正確。同一份報告裡，有一個問完之後的金額提問 0/10（退回貼條款原文），原因是該模型在帶工具時不支援 <code>reasoning_effort</code>，隔天加上設定修正。
+    </p>
+    <h3>相對日期交給程式換算</h3>
+    <p>
+      旅客回「隔天」「同一天」時，gpt-6-luna 沒有自己填出日期，兩題都是 0/10；時刻與寫明的日期則是 10/10。這支持把相對日期交給程式換算（<a href={file('docs/reports/relative-date-luna-2026-11-24.md')}>報告</a>）。
+    </p>
+    <h3>推理強度</h3>
+    <p>
+      條款問答改用 Responses API 比較五種推理強度（3 題 × 10 次）。以金額那一題為例，平均回覆時間從 none 的 4.2 秒增加到 xhigh 的 7.3 秒，在這 3 題上看不到品質提升，所以維持 none。題目偏簡單，結論不外推到較難的問題（<a href={file('docs/reports/qa-reasoning-effort-2026-11-23.md')}>報告</a>）。
+    </p>
+
+    <h2>畫面</h2>
+    <p>以下是測試用的行程與帳號。</p>
+    <Screenshot
+      src={confirmDialog}
+      alt="確認目前狀況的對話框，列出旅客提供的前提與可能適用的班機延誤理賠項目"
+      caption="補充資訊讓判斷改變時，請旅客確認目前的狀況"
+    />
+    <Screenshot
+      src={todosQa}
+      alt="理賠頁面，左側是狀況總結與理賠待辦，右側是條款問答與引用的條號"
+      caption="結論、理賠待辦與條款問答"
+    />
+    <Screenshot
+      src={assistantSay}
+      alt="小助理幫你說對話框，以日文、英文、中文列出要向醫院索取的文件"
+      caption="「小助理幫你說」：拿給櫃檯人員看的文件清單"
+    />
+
+    <h2>技術</h2>
+    <p>Python、FastAPI、LangGraph、LangChain、Azure OpenAI、PostgreSQL（pgvector）、React、TanStack Router、pytest、Docker Compose。</p>
+  </article>
+</BaseLayout>

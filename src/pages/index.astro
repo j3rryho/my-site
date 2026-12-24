@@ -1,9 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectList from '../components/ProjectList.astro';
 ---
-<BaseLayout title="Home">
-  <h1 class="text-2xl font-bold mb-4">Jerry Ho</h1>
-  <p class="text-gray-500 mb-8">
-    Writing about what I observe — apps, books, running, and life.
+<BaseLayout
+  title="Jerry Ho — AI 應用開發（RAG／Agent／Data）"
+  description="Jerry Ho 的作品集：AI 應用開發，RAG、Agent 與資料整合。作品包含 TripCare 理賠事件釐清 Agent 與 Coach Log。"
+>
+  <h1 class="text-2xl font-bold mb-2">Jerry Ho</h1>
+  <p class="mb-4 font-medium">AI 應用開發：RAG／Agent／Data</p>
+  <p class="muted mb-10 leading-relaxed">
+    圖書資訊學背景，做過學術資料庫的技術支援。現在做 AI 應用時，習慣先劃清楚哪些交給程式規則、哪些交給 LLM，再用量測確認它真的照這樣運作。
   </p>
+
+  <h2 class="text-lg font-bold mb-4">作品</h2>
+  <ProjectList heading="h3" />
+
+  <h2 class="text-lg font-bold mt-12 mb-4">聯絡</h2>
+  <ul class="space-y-2">
+    <li>GitHub：<a href="https://github.com/j3rryho">github.com/j3rryho</a></li>
+    <li>Email：<a href="mailto:jerryho089@gmail.com">jerryho089@gmail.com</a></li>
+  </ul>
 </BaseLayout>
